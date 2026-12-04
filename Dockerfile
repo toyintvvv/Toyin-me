@@ -3,19 +3,19 @@ FROM node:20-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 
-# better-sqlite3 may need native compilation during installation.
+# The GitHub repository only needs this Dockerfile and the project ZIP.
+COPY M-Toyin-Cloud-Railway-ROOT-FIX-v2.zip /tmp/project.zip
+
+# Extract the ZIP directly into /app and verify package.json is present.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends python3 make g++ \
+    && apt-get install -y --no-install-recommends unzip python3 make g++ \
+    && unzip -q /tmp/project.zip -d /app \
+    && rm -f /tmp/project.zip \
+    && test -f /app/package.json \
     && rm -rf /var/lib/apt/lists/*
 
-# The repository root must contain package.json and package-lock.json (if present).
-COPY package*.json ./
-RUN npm install --omit=dev --no-audit --no-fund
-
-# Copy the application source after dependencies are installed.
-COPY . .
-
-RUN mkdir -p /data \
+RUN npm install --omit=dev --no-audit --no-fund \
+    && mkdir -p /data \
     && chown -R node:node /app /data
 
 ENV PORT=3000
